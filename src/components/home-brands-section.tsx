@@ -35,6 +35,7 @@ export default function HomeBrandsSection() {
                     alt={`${brand.name} logo`}
                     width={140}
                     height={40}
+                    style={{ width: 'auto', height: 'auto' }}
                     className="object-contain max-h-10 w-auto grayscale opacity-60 hover:opacity-100 hover:grayscale-0 transition-all duration-300"
                     data-ai-hint={brand.dataAiHint}
                   />

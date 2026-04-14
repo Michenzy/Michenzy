@@ -13,6 +13,6 @@ const firebaseConfig = {
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-const analytics = isSupported().then(yes => yes ? getAnalytics(app) : null);
+const analytics = isSupported().then(yes => yes && typeof window !== 'undefined' && window.location.hostname !== 'localhost' ? getAnalytics(app) : null);
 
 export { app, analytics };

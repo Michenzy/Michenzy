@@ -36,6 +36,7 @@ export default function HeroSection() {
               alt="Micheal Joseph Portrait"
               width={450}
               height={450}
+              priority
               className="rounded-full object-cover aspect-square shadow-2xl ring-4 ring-primary/20"
               data-ai-hint="professional portrait"
             />
