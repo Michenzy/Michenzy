@@ -7,6 +7,11 @@ export interface BlogHeading {
   level: 2 | 3;
 }
 
+export interface BlogFaq {
+  question: string;
+  answer: string;
+}
+
 export type BlogBlock =
   | { type: 'h2'; id: string; text: string }
   | { type: 'h3'; id: string; text: string }
@@ -22,15 +27,20 @@ export interface BlogPostMeta {
   title: string;
   description: string;
   date: string;
+  updated: string;
+  tldr: string;
   category: string;
   tags: string[];
   featuredMetric: string;
   readingTimeMinutes: number;
+  wordCount: number;
 }
 
 export interface BlogPost extends BlogPostMeta {
   blocks: BlogBlock[];
   headings: BlogHeading[];
+  faqs: BlogFaq[];
+  rawContent: string;
 }
 
 const BLOG_DIR = path.join(process.cwd(), 'src', 'content', 'blog');
@@ -41,6 +51,16 @@ function slugifyHeading(text: string): string {
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
     .replace(/\s+/g, '-');
+}
+
+function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function parseFrontmatter(raw: string): {
@@ -130,7 +150,7 @@ function parseMarkdownToBlocks(content: string): {
       continue;
     }
 
-    // Callout (> **Takeaway:** ...)
+    // Callout (> [!NOTE] ...)
     if (trimmed.startsWith('> [!')) {
       const titleMatch = trimmed.match(/^> \[!(\w+)\]\s*(.*)$/);
       const title = titleMatch?.[1]
@@ -206,9 +226,76 @@ function parseMarkdownToBlocks(content: string): {
   return { blocks, headings };
 }
 
-function estimateReadingTime(text: string): number {
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(3, Math.ceil(words / 210));
+function extractFaqs(blocks: BlogBlock[]): BlogFaq[] {
+  const faqHeadingIndex = blocks.findIndex(
+    (block) =>
+      block.type === 'h2' && /^frequently asked questions$/i.test(block.text.trim())
+  );
+  if (faqHeadingIndex === -1) return [];
+
+  const faqs: BlogFaq[] = [];
+  let i = faqHeadingIndex + 1;
+
+  while (i < blocks.length) {
+    const block = blocks[i];
+    if (block.type === 'h2') break;
+    if (block.type === 'h3') {
+      const question = stripInlineMarkdown(block.text);
+      const answerParts: string[] = [];
+      i++;
+      while (i < blocks.length) {
+        const next = blocks[i];
+        if (next.type === 'h2' || next.type === 'h3') break;
+        if (next.type === 'p') {
+          answerParts.push(stripInlineMarkdown(next.text));
+        }
+        i++;
+      }
+      const answer = answerParts.join(' ').trim();
+      if (question && answer) {
+        faqs.push({ question, answer });
+      }
+      continue;
+    }
+    i++;
+  }
+
+  return faqs;
+}
+
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function estimateReadingTime(wordCount: number): number {
+  return Math.max(3, Math.ceil(wordCount / 210));
+}
+
+function parseMetaFromFile(slug: string, raw: string): {
+  meta: BlogPostMeta;
+  content: string;
+} {
+  const { meta, content } = parseFrontmatter(raw);
+  const words = countWords(content);
+  const description = String(meta.description ?? '');
+  const date = String(meta.date ?? '2026-12-01');
+
+  return {
+    meta: {
+      slug,
+      title: String(meta.title ?? slug),
+      description,
+      date,
+      updated: String(meta.updated ?? date),
+      tldr: String(meta.tldr ?? description),
+      category: String(meta.category ?? 'Growth'),
+      tags: Array.isArray(meta.tags) ? meta.tags : [],
+      featuredMetric: String(meta.featuredMetric ?? ''),
+      readingTimeMinutes: estimateReadingTime(words),
+      wordCount: words,
+    },
+    content: content.trim(),
+  };
 }
 
 export function getAllPosts(): BlogPostMeta[] {
@@ -221,18 +308,7 @@ export function getAllPosts(): BlogPostMeta[] {
   const posts = files.map((file) => {
     const slug = file.replace(/\.md$/, '');
     const raw = fs.readFileSync(path.join(BLOG_DIR, file), 'utf8');
-    const { meta, content } = parseFrontmatter(raw);
-
-    return {
-      slug,
-      title: String(meta.title ?? slug),
-      description: String(meta.description ?? ''),
-      date: String(meta.date ?? '2026-12-01'),
-      category: String(meta.category ?? 'Growth'),
-      tags: Array.isArray(meta.tags) ? meta.tags : [],
-      featuredMetric: String(meta.featuredMetric ?? ''),
-      readingTimeMinutes: estimateReadingTime(content),
-    };
+    return parseMetaFromFile(slug, raw).meta;
   });
 
   return posts.sort(
@@ -246,23 +322,26 @@ export function getPostBySlug(slug: string): BlogPost | null {
   if (!fs.existsSync(fullPath)) return null;
 
   const raw = fs.readFileSync(fullPath, 'utf8');
-  const { meta, content } = parseFrontmatter(raw);
+  const { meta, content } = parseMetaFromFile(safeSlug, raw);
   const { blocks, headings } = parseMarkdownToBlocks(content);
+  const faqs = extractFaqs(blocks);
 
   return {
-    slug: safeSlug,
-    title: String(meta.title ?? safeSlug),
-    description: String(meta.description ?? ''),
-    date: String(meta.date ?? '2026-12-01'),
-    category: String(meta.category ?? 'Growth'),
-    tags: Array.isArray(meta.tags) ? meta.tags : [],
-    featuredMetric: String(meta.featuredMetric ?? ''),
-    readingTimeMinutes: estimateReadingTime(content),
+    ...meta,
     blocks,
     headings,
+    faqs,
+    rawContent: content,
   };
 }
 
 export function getAllPostSlugs(): string[] {
   return getAllPosts().map((post) => post.slug);
+}
+
+export function getAllPostsFull(): BlogPost[] {
+  return getAllPostSlugs()
+    .map((slug) => getPostBySlug(slug))
+    .filter((post): post is BlogPost => post !== null)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }

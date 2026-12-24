@@ -1,0 +1,392 @@
+import type { Metadata } from 'next';
+import type { BlogPost, BlogPostMeta } from '@/lib/blog';
+import {
+  additionalCaseStudies,
+  flagshipCaseStudies,
+} from '@/lib/portfolio-data';
+import { certificates } from '@/lib/utils';
+
+export const SITE_URL = 'https://michealj.com';
+export const SITE_NAME = 'Micheal Joseph';
+export const AUTHOR_NAME = 'Micheal Joseph';
+export const AUTHOR_EMAIL = 'hello@michealj.com';
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/kayodej245';
+export const GITHUB_URL = 'https://github.com/Michenzy';
+
+export const PERSON_ID = `${SITE_URL}/#person`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const BLOG_ID = `${SITE_URL}/blog#blog`;
+
+export function safeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+export function buildAlternates(pathname: string) {
+  return {
+    canonical: pathname,
+    languages: {
+      en: pathname,
+      'x-default': pathname,
+    },
+    types: {
+      'application/rss+xml': [
+        {
+          url: '/rss.xml',
+          title: 'Micheal Joseph Playbooks RSS Feed',
+        },
+      ],
+    },
+  };
+}
+
+export function buildPageMetadata({
+  title,
+  description,
+  pathname,
+  keywords,
+  absoluteTitle = false,
+}: {
+  title: string;
+  description: string;
+  pathname: string;
+  keywords?: string[];
+  absoluteTitle?: boolean;
+}): Metadata {
+  return {
+    title: absoluteTitle ? { absolute: title } : title,
+    description,
+    ...(keywords ? { keywords } : {}),
+    alternates: buildAlternates(pathname),
+    openGraph: {
+      title,
+      description,
+      url: pathname,
+      siteName: SITE_NAME,
+      locale: 'en_US',
+      type: 'website',
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/opengraph-image'],
+    },
+  };
+}
+
+export function getSiteGraphJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': PERSON_ID,
+        name: AUTHOR_NAME,
+        alternateName: 'Michenzy',
+        jobTitle: 'Digital Marketing Strategist & Growth Operator',
+        description:
+          'Digital marketing strategist and growth operator. Built 4,000+ SEO pages on Webflow, cut paid CPL by 33.3% across Pan-African fintech, and generated 4,400+ qualified signups and leads.',
+        url: SITE_URL,
+        email: `mailto:${AUTHOR_EMAIL}`,
+        image: `${SITE_URL}/assets/me/micheal-joseph-headshot.jpg`,
+        sameAs: [LINKEDIN_URL, GITHUB_URL],
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Lagos',
+          addressCountry: 'NG',
+        },
+        alumniOf: [
+          {
+            '@type': 'CollegeOrUniversity',
+            name: 'Lagos State University',
+          },
+          {
+            '@type': 'CollegeOrUniversity',
+            name: 'Ekiti State University',
+          },
+        ],
+        knowsAbout: [
+          'SEO Strategy',
+          'Webflow CMS',
+          'Paid Acquisition',
+          'Meta Ads',
+          'Google Ads',
+          'Performance Max',
+          'Content Operations',
+          'Google Apps Script',
+          'Marketing Analytics',
+          'Marketing ROI',
+        ],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        url: SITE_URL,
+        name: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
+        description:
+          'Case studies, growth playbooks, and verified commercial outcomes across SEO operations, paid acquisition, and marketing leadership.',
+        inLanguage: 'en',
+        publisher: { '@id': PERSON_ID },
+      },
+    ],
+  };
+}
+
+export function buildBreadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path === '/' ? '' : item.path}`,
+    })),
+  };
+}
+
+export function buildBlogIndexJsonLd(posts: BlogPostMeta[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/blog#webpage`,
+        url: `${SITE_URL}/blog`,
+        name: 'Blog & Growth Playbooks | Micheal Joseph',
+        description:
+          'Actionable playbooks and teardowns from Micheal Joseph on scaling Webflow SEO engines, cutting Meta Ads CPL, Google Search & PMax allocation, and marketing ROI.',
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': PERSON_ID },
+      },
+      {
+        '@type': 'Blog',
+        '@id': BLOG_ID,
+        url: `${SITE_URL}/blog`,
+        name: 'Micheal Joseph Growth & SEO Playbooks',
+        description:
+          'Field notes from scaling 4,000+ Webflow SEO pages, cutting Pan-African fintech CPL by 33.3%, and running lean paid search budgets.',
+        inLanguage: 'en',
+        publisher: { '@id': PERSON_ID },
+        blogPost: posts.map((post) => ({
+          '@type': 'BlogPosting',
+          headline: post.title,
+          url: `${SITE_URL}/blog/${post.slug}`,
+          datePublished: post.date,
+          dateModified: post.updated || post.date,
+        })),
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Blog', path: '/blog' },
+      ]),
+    ],
+  };
+}
+
+export function buildArticleJsonLd(post: BlogPost) {
+  const url = `${SITE_URL}/blog/${post.slug}`;
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      headline: post.title,
+      description: post.description,
+      abstract: post.tldr || post.description,
+      url,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': url,
+      },
+      isPartOf: { '@id': BLOG_ID },
+      image: [`${url}/opengraph-image`],
+      datePublished: post.date,
+      dateModified: post.updated || post.date,
+      inLanguage: 'en',
+      articleSection: post.category,
+      keywords: post.tags,
+      wordCount: post.wordCount,
+      timeRequired: `PT${post.readingTimeMinutes}M`,
+      author: { '@id': PERSON_ID },
+      publisher: { '@id': PERSON_ID },
+      about: post.tags.map((tag) => ({
+        '@type': 'Thing',
+        name: tag,
+      })),
+      speakable: {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['h1', '.article-tldr'],
+      },
+    },
+    buildBreadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Blog', path: '/blog' },
+      { name: post.title, path: `/blog/${post.slug}` },
+    ]),
+  ];
+
+  if (post.faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      '@id': `${url}#faq`,
+      mainEntity: post.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
+export function buildResultsJsonLd() {
+  const caseItems = [
+    ...flagshipCaseStudies.map((study) => ({
+      name: `${study.company}: ${study.headlineMetric} ${study.headlineLabel}`,
+      description: study.summary,
+      url: `${SITE_URL}/results#dossier-${study.id}`,
+    })),
+    ...additionalCaseStudies.map((study) => ({
+      name: `${study.company}: ${study.metric} ${study.metricLabel}`,
+      description: study.summary,
+      url: `${SITE_URL}/results#career-wins`,
+    })),
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/results#webpage`,
+        url: `${SITE_URL}/results`,
+        name: 'Results & Case Study Dossiers | Micheal Joseph',
+        description:
+          'Case studies and verified commercial outcomes across Glep (4,000+ Webflow SEO pages), Lenco (-33.3% Meta Ads CPL and 4,400+ signups), Osten Laboratory (Page-1 SEO and sub-$15 PMax conversions), and ShipPack Logistics (+20% ROI).',
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': PERSON_ID },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${SITE_URL}/results#case-studies`,
+        name: 'Case Study Dossiers',
+        itemListElement: caseItems.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'CreativeWork',
+            name: item.name,
+            description: item.description,
+            url: item.url,
+            author: { '@id': PERSON_ID },
+          },
+        })),
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Results', path: '/results' },
+      ]),
+    ],
+  };
+}
+
+export function buildAboutJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': `${SITE_URL}/about#webpage`,
+        url: `${SITE_URL}/about`,
+        name: 'About & Career Timeline | Micheal Joseph',
+        inLanguage: 'en',
+        dateModified: '2026-12-24',
+        isPartOf: { '@id': WEBSITE_ID },
+        mainEntity: { '@id': PERSON_ID },
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'About', path: '/about' },
+      ]),
+    ],
+  };
+}
+
+export function buildCertificatesJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/certificates#webpage`,
+        url: `${SITE_URL}/certificates`,
+        name: 'Qualifications & Certifications | Micheal Joseph',
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': PERSON_ID },
+      },
+      {
+        '@type': 'ItemList',
+        '@id': `${SITE_URL}/certificates#credentials`,
+        name: 'Professional Certifications',
+        itemListElement: certificates.map((cert, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'EducationalOccupationalCredential',
+            name: cert.title,
+            credentialCategory: cert.category,
+            recognizedBy: {
+              '@type': 'Organization',
+              name: cert.issuer,
+            },
+            url: cert.viewUrl,
+          },
+        })),
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Certificates', path: '/certificates' },
+      ]),
+    ],
+  };
+}
+
+export function buildContactJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ContactPage',
+        '@id': `${SITE_URL}/contact#webpage`,
+        url: `${SITE_URL}/contact`,
+        name: 'Contact | Micheal Joseph',
+        description:
+          'Reach out to Micheal Joseph for senior growth, SEO, paid acquisition, or marketing operations leadership and advisory.',
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        mainEntity: { '@id': PERSON_ID },
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Contact', path: '/contact' },
+      ]),
+    ],
+  };
+}

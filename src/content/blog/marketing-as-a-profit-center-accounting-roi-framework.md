@@ -2,6 +2,8 @@
 title: "Marketing as a Profit Center: An Accountant's Framework for Search, PMax & Budget ROI"
 description: "How an accounting background shapes smarter budget allocation across Google Search, Performance Max, and SEO, including +20% ROI on a $25K team budget."
 date: "2026-11-24"
+updated: "2026-12-24"
+tldr: "Treating marketing like an investment portfolio splits lean budgets across high-intent capture (Google Search and Page-1 SEO), controlled tests (Performance Max), and compounding evergreen assets. That discipline drove sub-$15 PMax conversions at Osten Laboratory and +20% ROI on a $25K budget at ShipPack Logistics."
 category: "Strategy & ROI"
 tags: [Marketing ROI, Google Ads, Performance Max, Budget Allocation, Strategy]
 featuredMetric: "+20% ROI"
@@ -57,3 +59,17 @@ Before putting money behind a new campaign or channel, I run a quick four-point 
 > The easiest way for marketing to earn leadership trust is speaking plain financial language: clear baselines, capped downside, and honest post-campaign reviews.
 
 You can see these outcomes mapped across my recent roles on the [Results & Dossiers page](/results), read my full [career timeline](/about), or [start a conversation](/contact).
+
+## Frequently Asked Questions
+
+### How should a lean budget be split between Google Search, Performance Max, and SEO?
+
+Assign each channel a clear job: use Google Search for active commercial intent, Performance Max to capture warm incremental conversions under a strict cost cap (such as a sub-$15 cost per conversion tier), and organic SEO to compound Page-1 rankings that lower long-term paid dependence.
+
+### What metrics keep a small marketing team accountable for ROI?
+
+Replace surface reach with one weekly scorecard covering qualified leads, cost per qualified result, conversion completion rate, pipeline contribution, and monthly line-item ROI audits tied directly to GA4 and CRM data.
+
+### When should you pause or reallocate an underperforming paid campaign?
+
+Define an explicit cost threshold and exit window of 14 to 30 days before launching. If the next dollar earns less than refreshing a page near the top of page two or scaling a proven cohort, pause and reallocate budget early.

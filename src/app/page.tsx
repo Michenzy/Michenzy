@@ -8,14 +8,15 @@ import BlogPreviewSection from '@/components/blog-preview-section';
 import TestimonialsSection from '@/components/testimonials-section';
 import NextStepsSection from '@/components/next-steps-section';
 
-export const metadata: Metadata = {
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
   title: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
+  absoluteTitle: true,
   description:
     'Built 4,000+ SEO pages on Webflow, cut paid CPL by 33.3% across Pan-African fintech, and generated 4,400+ qualified signups and leads. Explore verified case studies and playbooks.',
-  alternates: {
-    canonical: '/',
-  },
-};
+  pathname: '/',
+});
 
 export default function Home() {
   return (

@@ -11,6 +11,13 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { getAllPosts, getAllPostSlugs, getPostBySlug, type BlogBlock } from '@/lib/blog';
+import {
+  buildAlternates,
+  buildArticleJsonLd,
+  safeJsonLd,
+  SITE_NAME,
+  SITE_URL,
+} from '@/lib/seo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -30,21 +37,40 @@ export async function generateMetadata({
     return { title: 'Article Not Found' };
   }
 
+  const ogImageUrl = `/blog/${post.slug}/opengraph-image`;
+
   return {
     title: post.title,
     description: post.description,
     keywords: post.tags,
-    alternates: {
-      canonical: `/blog/${post.slug}`,
-    },
+    authors: [{ name: 'Micheal Joseph', url: `${SITE_URL}/about` }],
+    alternates: buildAlternates(`/blog/${post.slug}`),
     openGraph: {
       title: post.title,
       description: post.description,
       type: 'article',
+      siteName: SITE_NAME,
+      locale: 'en_US',
       publishedTime: post.date,
+      modifiedTime: post.updated || post.date,
+      section: post.category,
       authors: ['Micheal Joseph'],
       tags: post.tags,
-      url: `https://michealj.com/blog/${post.slug}`,
+      url: `${SITE_URL}/blog/${post.slug}`,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: post.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.description,
+      images: [ogImageUrl],
     },
   };
 }
@@ -215,37 +241,36 @@ export default async function BlogPostPage({
     .filter((item) => item.slug !== post.slug)
     .slice(0, 2);
 
-  const articleJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: post.title,
-    description: post.description,
-    datePublished: post.date,
-    author: {
-      '@type': 'Person',
-      name: 'Micheal Joseph',
-      url: 'https://michealj.com',
-    },
-    publisher: {
-      '@type': 'Person',
-      name: 'Micheal Joseph',
-      url: 'https://michealj.com',
-    },
-    mainEntityOfPage: `https://michealj.com/blog/${post.slug}`,
-    keywords: post.tags.join(', '),
-  };
+  const articleJsonLd = buildArticleJsonLd(post);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }}
       />
 
       <article className="relative w-full overflow-x-clip pb-20 pt-12 md:pt-16">
         <div className="bg-tech-glow pointer-events-none absolute inset-x-0 top-0 h-[440px] opacity-80" />
         <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground"
+            >
+              <Link href="/" className="transition-colors hover:text-primary">
+                Home
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link
+                href="/blog"
+                className="transition-colors hover:text-primary"
+              >
+                Blog
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="text-foreground/85">{post.category}</span>
+            </nav>
             <Link
               href="/blog"
               className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-primary"
@@ -270,12 +295,26 @@ export default async function BlogPostPage({
               )}
               <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
                 <Calendar className="h-3.5 w-3.5" />
-                {new Date(post.date).toLocaleDateString('en-US', {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                })}
+                <time dateTime={post.date}>
+                  {new Date(post.date).toLocaleDateString('en-US', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric',
+                  })}
+                </time>
               </span>
+              {post.updated && post.updated !== post.date && (
+                <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
+                  Updated{' '}
+                  <time dateTime={post.updated}>
+                    {new Date(post.updated).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })}
+                  </time>
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
                 <Clock className="h-3.5 w-3.5" />
                 {post.readingTimeMinutes} min read
@@ -304,6 +343,16 @@ export default async function BlogPostPage({
 
           <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-8">
+              {post.tldr && (
+                <div className="article-tldr rounded-2xl border border-primary/30 bg-primary/10 p-5 sm:p-6">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                    Key Takeaway (TL;DR)
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-foreground/90 sm:text-base">
+                    {post.tldr}
+                  </p>
+                </div>
+              )}
               {post.blocks.map((block, index) => renderBlock(block, index))}
 
               <div className="mt-12 rounded-2xl border border-primary/30 bg-gradient-to-br from-card to-primary/10 p-7 sm:p-8">

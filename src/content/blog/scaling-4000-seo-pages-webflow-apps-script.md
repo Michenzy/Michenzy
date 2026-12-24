@@ -2,6 +2,8 @@
 title: "How I Scaled a 4,000+ Page SEO Content Engine on Webflow Using Apps Script & GitHub"
 description: "The content taxonomy, internal linking rules, Webflow CMS setup, and lightweight Google Apps Script and GitHub workflows I used to publish and maintain 4,000+ SEO pages."
 date: "2026-12-12"
+updated: "2026-12-24"
+tldr: "Scaling a 4,000+ page Webflow SEO library requires structured CMS taxonomy, pillar-to-cluster reference linking, automated pre-publish QA using Google Apps Script and GitHub, and weekly Search Console refresh sprints."
 category: "SEO & Content Ops"
 tags: [SEO, Webflow CMS, Google Apps Script, GitHub, Content Operations]
 featuredMetric: "4,000+ Pages"
@@ -76,3 +78,17 @@ Shipping 4,000+ pages is only half the job. Keeping them healthy protects the ga
 Senior SEO execution today is part writing, part systems design. Setting up a CMS that scales cleanly, automating dull QA checks with Apps Script and GitHub, and prioritizing updates from search performance lets a small team punch way above its headcount.
 
 Want to see how this sits alongside my paid acquisition and fintech work? Check the [case study dossiers](/results) or [send me a note](/contact).
+
+## Frequently Asked Questions
+
+### How do you keep internal linking clean across 4,000+ Webflow CMS pages?
+
+Use Webflow CMS reference fields to assign every article to a commercial pillar and topic cluster. Each cluster page links up to its parent pillar, across to 3 to 5 related guides, and older high-authority pages periodically link down to new priority URLs.
+
+### Why pair Google Apps Script and GitHub with Webflow for SEO operations?
+
+Google Apps Script automates pre-publish QA checks (missing meta descriptions, oversized titles, duplicate slugs, and broken link formatting) directly inside Google Sheets, while GitHub versions your schemas, checklists, and scripts so workflow changes stay readable and reversible without enterprise SaaS overhead.
+
+### How often should large SEO libraries be audited in Google Search Console?
+
+Run a weekly sprint sorting URLs into three buckets: near-miss pages ranking in positions 6 to 20 that need sharper intros or internal links, slipping performers that need updated data, and overlapping thin pages that should be merged and redirected.

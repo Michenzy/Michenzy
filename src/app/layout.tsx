@@ -7,6 +7,7 @@ import Footer from '@/components/footer';
 import FirebaseAnalytics from '@/components/firebase-analytics';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
+import { getSiteGraphJsonLd, safeJsonLd, SITE_URL } from '@/lib/seo';
 
 const display = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -29,8 +30,6 @@ const mono = JetBrains_Mono({
   display: 'swap',
 });
 
-const siteUrl = 'https://michealj.com';
-
 export const viewport: Viewport = {
   themeColor: [
     { media: '(prefers-color-scheme: dark)', color: '#0b0e14' },
@@ -39,7 +38,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
     template: '%s | Micheal Joseph',
@@ -62,14 +61,14 @@ export const metadata: Metadata = {
     title: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
     description:
       '4,000+ SEO pages shipped, -33.3% paid CPL across Pan-African fintech, 4,400+ qualified signups and leads, and accounting-trained ROI rigor.',
-    url: siteUrl,
-    siteName: 'Micheal Joseph Portfolio',
+    url: SITE_URL,
+    siteName: 'Micheal Joseph',
     images: [
       {
-        url: '/assets/me/micheal-joseph-headshot.jpg',
-        width: 450,
-        height: 450,
-        alt: 'Micheal Joseph Headshot',
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
       },
     ],
     locale: 'en_US',
@@ -80,7 +79,7 @@ export const metadata: Metadata = {
     title: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
     description:
       'Scaling SEO systems, paid acquisition, and marketing ops for high-growth fintech, SaaS, and real estate brands.',
-    images: ['/assets/me/micheal-joseph-headshot.jpg'],
+    images: ['/opengraph-image'],
   },
   robots: {
     index: true,
@@ -94,34 +93,23 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: siteUrl,
+    canonical: '/',
+    languages: {
+      en: '/',
+      'x-default': '/',
+    },
+    types: {
+      'application/rss+xml': [
+        {
+          url: '/rss.xml',
+          title: 'Micheal Joseph Playbooks RSS Feed',
+        },
+      ],
+    },
   },
 };
 
-const personJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Micheal Joseph',
-  jobTitle: 'Digital Marketing Strategist & Growth Operator',
-  url: siteUrl,
-  email: 'mailto:hello@michealj.com',
-  image: `${siteUrl}/assets/me/micheal-joseph-headshot.jpg`,
-  sameAs: ['https://www.linkedin.com/in/kayodej245'],
-  alumniOf: [
-    { '@type': 'CollegeOrUniversity', name: 'Lagos State University' },
-    { '@type': 'CollegeOrUniversity', name: 'Ekiti State University' },
-  ],
-  knowsAbout: [
-    'SEO Strategy',
-    'Webflow CMS',
-    'Paid Acquisition',
-    'Meta Ads',
-    'Google Ads',
-    'Content Operations',
-    'Google Apps Script',
-    'Marketing Analytics',
-  ],
-};
+const siteGraphJsonLd = getSiteGraphJsonLd();
 
 const themeInitScript = `
 (function() {
@@ -148,10 +136,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(siteGraphJsonLd) }}
         />
       </head>
       <body className="flex min-h-screen flex-col overflow-x-clip">

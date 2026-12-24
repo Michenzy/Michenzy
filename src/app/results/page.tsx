@@ -1,20 +1,19 @@
 import type { Metadata } from 'next';
 import { FileDown } from 'lucide-react';
 import { verifiedMetrics } from '@/lib/portfolio-data';
+import { buildPageMetadata, buildResultsJsonLd, safeJsonLd } from '@/lib/seo';
 import { Button } from '@/components/ui/button';
 import CaseStudiesSection from '@/components/case-studies-section';
 import ProofVaultSection from '@/components/proof-vault-section';
 import BrandsSection from '@/components/brands-section';
 import NextStepsSection from '@/components/next-steps-section';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Results & Case Study Dossiers',
   description:
     'Case studies and verified commercial outcomes across Glep (4,000+ Webflow SEO pages), Lenco (-33.3% Meta Ads CPL and 4,400+ signups), Osten Laboratory (Page-1 SEO and sub-$15 PMax conversions), and ShipPack Logistics (+20% ROI).',
-  alternates: {
-    canonical: '/results',
-  },
-};
+  pathname: '/results',
+});
 
 const jumpLinks = [
   { href: '#dossiers', label: 'Flagship Dossiers' },
@@ -24,8 +23,14 @@ const jumpLinks = [
 ];
 
 export default function ResultsPage() {
+  const resultsJsonLd = buildResultsJsonLd();
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(resultsJsonLd) }}
+      />
       <section className="relative overflow-hidden border-b border-border/60 pb-14 pt-14 md:pb-16 md:pt-20">
         <div className="bg-tech-glow pointer-events-none absolute inset-0" />
         <div className="tech-grid pointer-events-none absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_75%_60%_at_50%_20%,black,transparent)]" />

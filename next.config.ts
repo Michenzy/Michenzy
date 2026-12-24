@@ -47,6 +47,15 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: false,
     formats: ['image/avif', 'image/webp'],
   },
+  async redirects() {
+    return [
+      {
+        source: '/llm.txt',
+        destination: '/llms.txt',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
