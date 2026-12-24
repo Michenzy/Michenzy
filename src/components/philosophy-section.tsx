@@ -1,46 +1,79 @@
+import { BarChart3, PiggyBank, Route } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PiggyBank, BarChart, Route } from 'lucide-react';
 
 const philosophyPoints = [
   {
-    icon: <PiggyBank className="w-10 h-10 text-primary" />,
-    title: "Your Budget is an Investment Portfolio.",
-    description: "I don't just 'spend' a budget; I manage it. Every dollar is allocated to channels and strategies with the highest potential for measurable return, constantly optimized to outperform benchmarks."
+    number: '01',
+    icon: PiggyBank,
+    title: 'Your Budget is an Investment Portfolio.',
+    description:
+      'Every dollar goes to core high-intent capture, controlled creative tests, or compounding evergreen assets. Budgets stay flexible and move toward measurable return.',
   },
   {
-    icon: <BarChart className="w-10 h-10 text-primary" />,
-    title: "Data Tells a Story.",
-    description: "I look beyond vanity metrics to uncover the narrative hidden in the numbers. I use analytics not just to report on what happened, but to forecast what will happen next, turning insights into proactive, revenue-generating strategies."
+    number: '02',
+    icon: BarChart3,
+    title: 'Systems Beat Heroics.',
+    description:
+      'Pairing Webflow CMS taxonomy, Search Console sprint loops, and Apps Script + GitHub automation lets lean teams out-ship competitors ten times their size.',
   },
   {
-    icon: <Route className="w-10 h-10 text-primary" />,
-    title: "Strategy is the Bridge.",
-    description: "I excel at translating high-level business objectives into actionable marketing plans. I speak the language of the C-suite, the sales floor, and the creative team, ensuring every marketing effort is perfectly aligned with the company's ultimate financial goals."
-  }
+    number: '03',
+    icon: Route,
+    title: 'Data Bridges Executive & Creative Teams.',
+    description:
+      'I translate revenue objectives into concrete channel targets, working smoothly with founders, finance, product, and creative teams.',
+  },
 ];
 
 export default function PhilosophySection() {
   return (
-    <section id="philosophy" className="w-full py-16 md:py-24 lg:py-32 bg-muted">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="flex flex-col items-center justify-center space-y-4 text-center">
-          <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-5xl text-primary">My Philosophy: Marketing is a Profit Center</h2>
-          <p className="max-w-[900px] text-foreground/80 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-            My approach is built on a set of core, non-negotiable principles that bridge the gap between creative vision and financial reality.
+    <section
+      id="philosophy"
+      className="w-full border-b border-border/60 bg-background py-20 md:py-24"
+    >
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-2xl space-y-3">
+          <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+            Operating Principles
+          </span>
+          <h2 className="font-headline text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Marketing Is a Profit Center
+          </h2>
+          <p className="text-base text-muted-foreground">
+            Three principles that guide every CMS build, ad account audit, and
+            team roadmap I own.
           </p>
         </div>
-        <div className="mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
-          {philosophyPoints.map((point) => (
-            <Card key={point.title} className="bg-card hover:border-primary/50 transition-colors">
-              <CardHeader className="items-center text-center">
-                {point.icon}
-                <CardTitle className="font-headline mt-4">{point.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-center text-foreground/80">{point.description}</p>
-              </CardContent>
-            </Card>
-          ))}
+
+        <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {philosophyPoints.map((point) => {
+            const Icon = point.icon;
+            return (
+              <Card
+                key={point.title}
+                className="flex flex-col border-border/70 bg-card transition-all hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-lg"
+              >
+                <CardHeader className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="font-mono text-2xl font-bold text-primary/30">
+                      {point.number}
+                    </span>
+                  </div>
+                  <CardTitle className="font-headline text-xl font-bold leading-snug">
+                    {point.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {point.description}
+                  </p>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </section>

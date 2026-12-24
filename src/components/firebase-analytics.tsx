@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -10,17 +10,28 @@ export default function FirebaseAnalytics() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const initializeAnalytics = async () => {
-      const analyticsInstance = await analytics;
-      if (analyticsInstance) {
-        const url = pathname + searchParams.toString();
-        logEvent(analyticsInstance, 'page_view', {
-          page_path: url,
-        });
+    let active = true;
+
+    const trackPageView = async () => {
+      try {
+        const analyticsInstance = await analytics;
+        if (analyticsInstance && active) {
+          const query = searchParams.toString();
+          const url = query ? `${pathname}?${query}` : pathname;
+          logEvent(analyticsInstance, 'page_view', {
+            page_path: url,
+          });
+        }
+      } catch {
+        // Ignore analytics initialization errors in blocked environments
       }
     };
 
-    initializeAnalytics();
+    trackPageView();
+
+    return () => {
+      active = false;
+    };
   }, [pathname, searchParams]);
 
   return null;

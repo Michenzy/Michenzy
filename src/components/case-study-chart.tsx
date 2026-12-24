@@ -1,46 +1,108 @@
-"use client";
+'use client';
 
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ChartConfig, ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-
-type ChartData = {
-  name: string;
-  [key: string]: string | number;
-};
+import {
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
+import type { FlagshipChartDatum } from '@/lib/portfolio-data';
 
 interface CaseStudyChartProps {
-  data: ChartData[];
+  data: FlagshipChartDatum[];
+  primaryLabel: string;
+  secondaryLabel: string;
+  secondaryUnit?: string;
 }
 
-const chartConfig = {
-  Conversions: {
-    label: "Conversions",
-    color: "hsl(var(--chart-1))",
-  },
-  CTR: {
-    label: "CTR (%)",
-    color: "hsl(var(--chart-2))",
-  },
-} satisfies ChartConfig;
+export default function CaseStudyChart({
+  data,
+  primaryLabel,
+  secondaryLabel,
+  secondaryUnit = '',
+}: CaseStudyChartProps) {
+  const chartConfig = {
+    primary: {
+      label: primaryLabel,
+      color: 'hsl(var(--chart-1))',
+    },
+    secondary: {
+      label: secondaryLabel,
+      color: 'hsl(var(--chart-2))',
+    },
+  } satisfies ChartConfig;
 
-export default function CaseStudyChart({ data }: CaseStudyChartProps) {
   return (
-    <ChartContainer config={chartConfig} className="w-full h-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 5, right: 10, bottom: 5, left: -10 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border)/0.5)" />
-          <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} />
-          <YAxis yAxisId="left" orientation="left" stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} />
-          <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--muted-foreground))" tickLine={false} axisLine={false} />
-          <Tooltip
-            cursor={{ fill: 'hsl(var(--muted))' }}
-            content={<ChartTooltipContent />}
-          />
-          <Legend />
-          <Bar yAxisId="left" dataKey="Conversions" fill="var(--color-Conversions)" radius={[4, 4, 0, 0]} />
-          <Bar yAxisId="right" dataKey="CTR" fill="var(--color-CTR)" radius={[4, 4, 0, 0]} />
-        </BarChart>
-      </ResponsiveContainer>
+    <ChartContainer config={chartConfig} className="h-full w-full aspect-auto">
+      <ComposedChart
+        data={data}
+        margin={{ top: 10, right: 12, bottom: 5, left: -12 }}
+      >
+        <CartesianGrid
+          strokeDasharray="3 3"
+          vertical={false}
+          stroke="hsl(var(--border))"
+        />
+        <XAxis
+          dataKey="name"
+          stroke="hsl(var(--muted-foreground))"
+          tickLine={false}
+          axisLine={false}
+          fontSize={12}
+        />
+        <YAxis
+          yAxisId="left"
+          orientation="left"
+          stroke="hsl(var(--muted-foreground))"
+          tickLine={false}
+          axisLine={false}
+          fontSize={12}
+        />
+        <YAxis
+          yAxisId="right"
+          orientation="right"
+          stroke="hsl(var(--muted-foreground))"
+          tickLine={false}
+          axisLine={false}
+          fontSize={12}
+          tickFormatter={(value: number) => `${value}${secondaryUnit}`}
+        />
+        <Tooltip
+          cursor={{ fill: 'hsl(var(--muted) / 0.55)' }}
+          content={<ChartTooltipContent indicator="dot" />}
+        />
+        <Legend
+          wrapperStyle={{ paddingTop: '12px', fontSize: '12px' }}
+          iconType="circle"
+        />
+        <Bar
+          yAxisId="left"
+          dataKey="primary"
+          name={primaryLabel}
+          fill="var(--color-primary)"
+          radius={[6, 6, 0, 0]}
+          maxBarSize={52}
+        />
+        <Line
+          yAxisId="right"
+          type="monotone"
+          dataKey="secondary"
+          name={secondaryLabel}
+          stroke="var(--color-secondary)"
+          strokeWidth={3}
+          dot={{ r: 4.5, fill: 'var(--color-secondary)', strokeWidth: 0 }}
+          activeDot={{ r: 6.5 }}
+        />
+      </ComposedChart>
     </ChartContainer>
   );
 }

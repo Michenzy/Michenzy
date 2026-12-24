@@ -1,31 +1,33 @@
-import Header from '@/components/header';
+import type { Metadata } from 'next';
 import HeroSection from '@/components/hero-section';
 import HomeBrandsSection from '@/components/home-brands-section';
 import ExpertiseSection from '@/components/expertise-section';
+import FeaturedImpactSection from '@/components/featured-impact-section';
 import ToolsSection from '@/components/tools-section';
+import BlogPreviewSection from '@/components/blog-preview-section';
 import TestimonialsSection from '@/components/testimonials-section';
-import { Metadata } from 'next';
+import NextStepsSection from '@/components/next-steps-section';
 
 export const metadata: Metadata = {
-  title: 'Micheal Joseph | Marketing Strategist',
-  description: 'Micheal Joseph is a data-driven marketing professional specializing in turning analytics into actionable growth strategies. Explore my work and results.',
-  keywords: ['Marketing Strategist', 'Digital Advertising', 'SEO', 'Social Media Management', 'Marketing Portfolio', 'Micheal Joseph', 'Tech Marketing'],
-   alternates: {
+  title: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
+  description:
+    'Built 4,000+ SEO pages on Webflow, cut paid CPL by 33.3% across Pan-African fintech, and generated 4,400+ qualified signups and leads. Explore verified case studies and playbooks.',
+  alternates: {
     canonical: '/',
   },
 };
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
-      <main>
-        <HeroSection />
-        <HomeBrandsSection />
-        <ExpertiseSection />
-        <ToolsSection />
-        <TestimonialsSection />
-      </main>
-    </div>
+    <>
+      <HeroSection />
+      <HomeBrandsSection />
+      <FeaturedImpactSection />
+      <ExpertiseSection />
+      <ToolsSection />
+      <BlogPreviewSection />
+      <TestimonialsSection />
+      <NextStepsSection />
+    </>
   );
 }

@@ -1,49 +1,67 @@
-import Image from 'next/image';
-import { Card, CardContent } from '@/components/ui/card';
+import { Code2, LineChart, Megaphone, Workflow } from 'lucide-react';
+import { operatorToolClusters } from '@/lib/portfolio-data';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-const tools = [
-  { name: 'Google Analytics', logo: 'https://cdn.svgporn.com/logos/google-analytics.svg', dataAiHint: 'google analytics logo' },
-  { name: 'Google Search Console', logo: 'https://upload.wikimedia.org/wikipedia/commons/e/e5/Google_Search_Console.svg', dataAiHint: 'google search console logo' },
-  { name: 'Google Ads', logo: 'https://www.gstatic.com/images/branding/product/1x/ads_48dp.png', dataAiHint: 'google ads logo' },
-  { name: 'Meta', logo: 'https://cdn.svgporn.com/logos/meta.svg', dataAiHint: 'meta logo' },
-  { name: 'Facebook', logo: 'https://cdn.svgporn.com/logos/facebook.svg', dataAiHint: 'facebook logo' },
-  { name: 'Instagram', logo: 'https://cdn.svgporn.com/logos/instagram-icon.svg', dataAiHint: 'instagram logo' },
-  { name: 'LinkedIn', logo: 'https://cdn.svgporn.com/logos/linkedin-icon.svg', dataAiHint: 'linkedin logo' },
-  { name: 'X', logo: 'https://cdn.svgporn.com/logos/x.svg', dataAiHint: 'x twitter logo' },
-  { name: 'Buffer', logo: 'https://cdn.svgporn.com/logos/buffer.svg', dataAiHint: 'buffer logo' },
-  { name: 'Mailchimp', logo: 'https://cdn.svgporn.com/logos/mailchimp-freddie.svg', dataAiHint: 'mailchimp logo' },
-];
+const clusterIcons = [Code2, LineChart, Megaphone, Workflow];
 
 export default function ToolsSection() {
   return (
-    <section id="tools" className="w-full py-16 md:py-24 lg:py-32">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="flex flex-col items-center justify-center space-y-4 text-center">
-          <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm font-medium text-white">
-            Tools
+    <section id="tools" className="w-full py-20 md:py-24">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+          <div className="max-w-2xl space-y-3">
+            <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+              2026 Operator Stack
+            </span>
+            <h2 className="font-headline text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+              Tools I Ship &amp; Scale With
+            </h2>
+            <p className="text-base text-muted-foreground sm:text-lg">
+              Updated to reflect my daily production stack across CMS ops,
+              search analytics, paid acquisition, and lightweight automation.
+            </p>
           </div>
-          <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-5xl">
-            My Go-To Technologies
-          </h2>
-          <p className="max-w-[900px] text-foreground/80 md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-            I leverage industry-leading tools to extract insights, automate campaigns, and deliver exceptional results.
-          </p>
         </div>
-        <div className="mx-auto mt-12 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8 items-center">
-          {tools.map((tool) => (
-            <Card key={tool.name} className="bg-card hover:border-primary/50 transition-colors flex items-center justify-center p-6 h-32">
-              <CardContent className="p-0 flex items-center justify-center">
-                <Image
-                  src={tool.logo}
-                  alt={`${tool.name} logo`}
-                  width={120}
-                  height={40}
-                  className="object-contain max-h-12 w-auto"
-                  data-ai-hint={tool.dataAiHint}
-                />
-              </CardContent>
-            </Card>
-          ))}
+
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {operatorToolClusters.map((cluster, idx) => {
+            const Icon = clusterIcons[idx] ?? Code2;
+            return (
+              <Card
+                key={cluster.title}
+                className="flex flex-col border-border/70 bg-card transition-all duration-300 hover:border-primary/45 hover:shadow-lg"
+              >
+                <CardHeader className="space-y-3 pb-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <CardTitle className="font-headline text-lg font-bold">
+                      {cluster.title}
+                    </CardTitle>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {cluster.subtitle}
+                    </p>
+                  </div>
+                </CardHeader>
+                <CardContent className="mt-auto space-y-2 pt-0">
+                  {cluster.tools.map((tool) => (
+                    <div
+                      key={tool.name}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-2"
+                    >
+                      <span className="text-xs font-semibold text-foreground">
+                        {tool.name}
+                      </span>
+                      <span className="font-mono text-[10px] text-primary">
+                        {tool.tag}
+                      </span>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
     </section>
