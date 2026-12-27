@@ -5,6 +5,7 @@ import './globals.css';
 import Header from '@/components/header';
 import Footer from '@/components/footer';
 import FirebaseAnalytics from '@/components/firebase-analytics';
+import MetaPixel from '@/components/meta-pixel';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
 import { getSiteGraphJsonLd, safeJsonLd, SITE_URL } from '@/lib/seo';
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
     template: '%s | Micheal Joseph',
   },
   description:
-    'Digital marketing strategist and growth operator. Built 4,000+ SEO pages on Webflow, cut paid CPL by 33.3% across Pan-African fintech, and generated 4,400+ qualified signups and leads.',
+    'I help ambitious brands scale paid acquisition, SEO systems, and full-funnel digital marketing with accounting-trained ROI discipline.',
   keywords: [
     'Micheal Joseph',
     'Digital Marketing Strategist',
@@ -60,7 +61,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
     description:
-      '4,000+ SEO pages shipped, -33.3% paid CPL across Pan-African fintech, 4,400+ qualified signups and leads, and accounting-trained ROI rigor.',
+      'I help ambitious brands scale paid acquisition, organic search, and full-funnel marketing tied to real revenue.',
     url: SITE_URL,
     siteName: 'Micheal Joseph',
     images: [
@@ -115,11 +116,17 @@ const themeInitScript = `
 (function() {
   try {
     var stored = window.localStorage.getItem('michenzy-theme');
-    var theme = (stored === 'light' || stored === 'dark') ? stored : 'dark';
+    var theme = (stored === 'light' || stored === 'dark')
+      ? stored
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     if (theme === 'dark') document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = theme;
   } catch (e) {
-    document.documentElement.classList.add('dark');
+    var fallback = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    if (fallback === 'dark') document.documentElement.classList.add('dark');
+    else document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = fallback;
   }
 })();
 `;
@@ -132,7 +139,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${display.variable} ${inter.variable} ${mono.variable}`}
+      className={`${display.variable} ${inter.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -153,6 +160,7 @@ export default function RootLayout({
         <ThemeProvider>
           <Suspense fallback={null}>
             <FirebaseAnalytics />
+            <MetaPixel />
           </Suspense>
           <Header />
           <main id="main-content" className="flex flex-1 flex-col">

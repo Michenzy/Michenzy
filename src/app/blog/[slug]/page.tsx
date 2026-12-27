@@ -225,6 +225,45 @@ function renderBlock(block: BlogBlock, index: number) {
           <code>{block.code}</code>
         </pre>
       );
+    case 'table':
+      return (
+        <div
+          key={index}
+          className="overflow-x-auto rounded-2xl border border-border/75 bg-card"
+        >
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-border/70 bg-muted/50">
+                {block.headers.map((header, hIdx) => (
+                  <th
+                    key={hIdx}
+                    className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground"
+                  >
+                    {renderInlineMarkdown(header)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, rIdx) => (
+                <tr
+                  key={rIdx}
+                  className="border-b border-border/50 last:border-b-0"
+                >
+                  {row.map((cell, cIdx) => (
+                    <td
+                      key={cIdx}
+                      className="px-4 py-3 leading-relaxed text-muted-foreground"
+                    >
+                      {renderInlineMarkdown(cell)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
   }
 }
 

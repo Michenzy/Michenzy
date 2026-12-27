@@ -3,7 +3,6 @@ import Image from 'next/image';
 import {
   ArrowRight,
   FileDown,
-  TrendingUp,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -112,10 +111,6 @@ export default function HeroSection() {
                         Lagos, NG &middot; Remote / Global
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-emerald-300 backdrop-blur">
-                      <TrendingUp className="h-3 w-3" />
-                      2026 Ready
-                    </span>
                   </div>
                 </div>
 

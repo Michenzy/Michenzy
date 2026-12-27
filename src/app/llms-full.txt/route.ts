@@ -1,5 +1,6 @@
 import { getAllPostsFull } from '@/lib/blog';
 import {
+  aboutFaqs,
   additionalCaseStudies,
   careerTimeline,
   education,
@@ -7,6 +8,12 @@ import {
   verifiedMetrics,
 } from '@/lib/portfolio-data';
 import { certificates } from '@/lib/utils';
+import {
+  customAdvisoryOffer,
+  entryAuditOffer,
+  servicePackages,
+  servicesFaqs,
+} from '@/lib/services-data';
 
 export const dynamic = 'force-static';
 
@@ -35,6 +42,43 @@ export function GET() {
       (metric) => `- **${metric.value} ${metric.label}:** ${metric.context}`
     ),
     '',
+    '## Services & Packages (NGN)',
+    '',
+    `Services URL: ${SITE_URL}/services`,
+    '',
+    `### ${entryAuditOffer.title} (${entryAuditOffer.price}, ${entryAuditOffer.billing})`,
+    '',
+    `Turnaround: ${entryAuditOffer.turnaround}. ${entryAuditOffer.creditNote}`,
+    entryAuditOffer.summary,
+    ...entryAuditOffer.deliverables.map((d) => `- ${d}`),
+    '',
+    ...servicePackages.flatMap((pkg) => [
+      `### ${pkg.name} (${pkg.price} ${pkg.billingNote})`,
+      '',
+      `Best for: ${pkg.bestFor}`,
+      pkg.summary,
+      ...pkg.deliverables.map((d) => `- ${d}`),
+      '',
+    ]),
+    `### ${customAdvisoryOffer.title}`,
+    '',
+    customAdvisoryOffer.summary,
+    ...customAdvisoryOffer.highlights.map((h) => `- ${h}`),
+    '',
+    '### Service FAQs',
+    '',
+    ...servicesFaqs.flatMap((faq) => [
+      `**${faq.question}**`,
+      faq.answer,
+      '',
+    ]),
+    '## Quick Answers (AEO Entity Summary)',
+    '',
+    ...aboutFaqs.flatMap((faq) => [
+      `**${faq.question}**`,
+      faq.answer,
+      '',
+    ]),
     '## Flagship Case Studies (2025 to 2026)',
     '',
     ...flagshipCaseStudies.flatMap((study) => [

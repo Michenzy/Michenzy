@@ -19,6 +19,7 @@ import {
   engagementFocusOptions,
   type ContactFormValues,
 } from '@/lib/contact-schema';
+import { trackLeadConversion } from '@/lib/tracking';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -77,8 +78,11 @@ export default function ContactSection() {
       name: '',
       email: '',
       company: '',
-      focus: 'Growth / Marketing Role',
+      businessUrl: '',
+      focus: 'Growth & Funnel Audit (₦150k)',
+      budget: 'Not sure yet',
       message: '',
+      sourcePage: '/contact',
       website: '',
     },
   });
@@ -132,6 +136,12 @@ export default function ContactSection() {
         });
         return;
       }
+
+      await trackLeadConversion({
+        focus: values.focus,
+        budget: values.budget,
+        sourcePage: '/contact',
+      });
 
       setSubmitStatus('success');
       setSubmitError(null);

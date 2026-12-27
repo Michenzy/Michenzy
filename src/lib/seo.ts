@@ -1,10 +1,18 @@
 import type { Metadata } from 'next';
 import type { BlogPost, BlogPostMeta } from '@/lib/blog';
 import {
+  aboutFaqs,
   additionalCaseStudies,
   flagshipCaseStudies,
 } from '@/lib/portfolio-data';
 import { certificates } from '@/lib/utils';
+import {
+  customAdvisoryOffer,
+  engagementSteps,
+  entryAuditOffer,
+  servicePackages,
+  servicesFaqs,
+} from '@/lib/services-data';
 
 export const SITE_URL = 'https://michealj.com';
 export const SITE_NAME = 'Micheal Joseph';
@@ -45,13 +53,19 @@ export function buildPageMetadata({
   pathname,
   keywords,
   absoluteTitle = false,
+  ogImagePath,
 }: {
   title: string;
   description: string;
   pathname: string;
   keywords?: string[];
   absoluteTitle?: boolean;
+  ogImagePath?: string;
 }): Metadata {
+  const resolvedOgImage =
+    ogImagePath ??
+    (pathname === '/' ? '/opengraph-image' : `${pathname}/opengraph-image`);
+
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -66,7 +80,7 @@ export function buildPageMetadata({
       type: 'website',
       images: [
         {
-          url: '/opengraph-image',
+          url: resolvedOgImage,
           width: 1200,
           height: 630,
           alt: title,
@@ -77,7 +91,7 @@ export function buildPageMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: ['/opengraph-image'],
+      images: [resolvedOgImage],
     },
   };
 }
@@ -115,6 +129,8 @@ export function getSiteGraphJsonLd() {
         ],
         knowsAbout: [
           'SEO Strategy',
+          'Answer Engine Optimization (AEO)',
+          'Generative Engine Optimization (GEO)',
           'Webflow CMS',
           'Paid Acquisition',
           'Meta Ads',
@@ -124,6 +140,61 @@ export function getSiteGraphJsonLd() {
           'Google Apps Script',
           'Marketing Analytics',
           'Marketing ROI',
+        ],
+        hasCredential: [
+          {
+            '@type': 'EducationalOccupationalCredential',
+            name: 'MSc Marketing (In view)',
+            credentialCategory: 'degree',
+          },
+          {
+            '@type': 'EducationalOccupationalCredential',
+            name: 'BSc Accounting',
+            credentialCategory: 'degree',
+          },
+          {
+            '@type': 'EducationalOccupationalCredential',
+            name: 'Google Digital Marketing Certificate',
+            credentialCategory: 'certificate',
+          },
+          {
+            '@type': 'EducationalOccupationalCredential',
+            name: 'Facebook AD Mastery',
+            credentialCategory: 'certificate',
+          },
+          {
+            '@type': 'EducationalOccupationalCredential',
+            name: 'Product Management',
+            credentialCategory: 'certificate',
+          },
+        ],
+        makesOffer: [
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: entryAuditOffer.title,
+              url: `${SITE_URL}/services`,
+            },
+            priceSpecification: {
+              '@type': 'PriceSpecification',
+              price: String(entryAuditOffer.numericPrice),
+              priceCurrency: 'NGN',
+            },
+          },
+          ...servicePackages.map((pkg) => ({
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: pkg.name,
+              url: `${SITE_URL}/services#packages`,
+            },
+            priceSpecification: {
+              '@type': 'PriceSpecification',
+              minPrice: String(pkg.numericPrice),
+              priceCurrency: 'NGN',
+            },
+          })),
         ],
       },
       {
@@ -233,6 +304,22 @@ export function buildArticleJsonLd(post: BlogPost) {
     ]),
   ];
 
+  if (post.steps.length >= 2) {
+    graph.push({
+      '@type': 'HowTo',
+      '@id': `${url}#howto`,
+      name: post.title,
+      description: post.tldr || post.description,
+      step: post.steps.map((step, idx) => ({
+        '@type': 'HowToStep',
+        position: idx + 1,
+        name: step.name,
+        text: step.text,
+        url: `${url}#${step.id}`,
+      })),
+    });
+  }
+
   if (post.faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
@@ -316,9 +403,25 @@ export function buildAboutJsonLd() {
         url: `${SITE_URL}/about`,
         name: 'About & Career Timeline | Micheal Joseph',
         inLanguage: 'en',
-        dateModified: '2026-12-24',
+        dateModified: '2026-12-27',
         isPartOf: { '@id': WEBSITE_ID },
         mainEntity: { '@id': PERSON_ID },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', '.aeo-answer'],
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${SITE_URL}/about#faq`,
+        mainEntity: aboutFaqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
       },
       buildBreadcrumbJsonLd([
         { name: 'Home', path: '/' },
@@ -378,7 +481,7 @@ export function buildContactJsonLd() {
         url: `${SITE_URL}/contact`,
         name: 'Contact | Micheal Joseph',
         description:
-          'Reach out to Micheal Joseph for senior growth, SEO, paid acquisition, or marketing operations leadership and advisory.',
+          'Reach out to me for digital marketing services, a Growth & Funnel Audit, advisory scopes, or senior growth leadership roles.',
         inLanguage: 'en',
         isPartOf: { '@id': WEBSITE_ID },
         mainEntity: { '@id': PERSON_ID },
@@ -386,6 +489,104 @@ export function buildContactJsonLd() {
       buildBreadcrumbJsonLd([
         { name: 'Home', path: '/' },
         { name: 'Contact', path: '/contact' },
+      ]),
+    ],
+  };
+}
+
+export function buildServicesJsonLd() {
+  const offers = [
+    {
+      name: entryAuditOffer.title,
+      description: entryAuditOffer.summary,
+      price: String(entryAuditOffer.numericPrice),
+      priceCurrency: 'NGN',
+    },
+    ...servicePackages.map((pkg) => ({
+      name: pkg.name,
+      description: pkg.summary,
+      price: String(pkg.numericPrice),
+      priceCurrency: 'NGN',
+    })),
+    {
+      name: customAdvisoryOffer.title,
+      description: customAdvisoryOffer.summary,
+      price: undefined,
+      priceCurrency: 'NGN',
+    },
+  ];
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_URL}/services#webpage`,
+        url: `${SITE_URL}/services`,
+        name: 'Services & Packages | Micheal Joseph',
+        description:
+          'Full-service digital marketing packages covering Paid Acquisition, SEO & Organic Growth, Full-Funnel Management, a fixed-fee ₦150,000 Growth & Funnel Audit, and custom advisory.',
+        inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
+        about: { '@id': PERSON_ID },
+        speakable: {
+          '@type': 'SpeakableSpecification',
+          cssSelector: ['h1', 'table'],
+        },
+      },
+      {
+        '@type': 'HowTo',
+        '@id': `${SITE_URL}/services#howto`,
+        name: 'How to Start a Digital Marketing Engagement',
+        description:
+          'Three-step operating cadence for auditing, launching, and scaling paid acquisition, SEO, and full-funnel marketing.',
+        step: engagementSteps.map((step, idx) => ({
+          '@type': 'HowToStep',
+          position: idx + 1,
+          name: step.title,
+          text: step.detail,
+        })),
+      },
+      {
+        '@type': 'OfferCatalog',
+        '@id': `${SITE_URL}/services#catalog`,
+        name: 'Digital Marketing Services',
+        itemListElement: offers.map((offer, idx) => ({
+          '@type': 'Offer',
+          position: idx + 1,
+          itemOffered: {
+            '@type': 'Service',
+            name: offer.name,
+            description: offer.description,
+            provider: { '@id': PERSON_ID },
+            areaServed: ['NG', 'US', 'Global'],
+          },
+          ...(offer.price
+            ? {
+                priceSpecification: {
+                  '@type': 'PriceSpecification',
+                  minPrice: offer.price,
+                  priceCurrency: offer.priceCurrency,
+                },
+              }
+            : {}),
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${SITE_URL}/services#faq`,
+        mainEntity: servicesFaqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: faq.answer,
+          },
+        })),
+      },
+      buildBreadcrumbJsonLd([
+        { name: 'Home', path: '/' },
+        { name: 'Services', path: '/services' },
       ]),
     ],
   };

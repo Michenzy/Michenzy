@@ -23,6 +23,7 @@ const LinkedinIcon = (props: React.SVGProps<SVGSVGElement>) => (
 
 const footerLinks = [
   { href: '/', label: 'Home' },
+  { href: '/services', label: 'Services & Pricing' },
   { href: '/results', label: 'Results & Dossiers' },
   { href: '/about', label: 'About & Timeline' },
   { href: '/blog', label: 'Blog & Teardowns' },
@@ -45,9 +46,9 @@ export default function Footer() {
               </span>
             </Link>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              Growth, SEO &amp; paid acquisition operator combining
-              accounting-trained ROI discipline with Webflow scale and
-              lightweight marketing automation.
+              I help businesses grow through paid acquisition, scalable SEO
+              systems, and accounting-trained marketing operations tied to real
+              revenue.
             </p>
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 font-mono text-[11px] font-medium text-primary">
               <span className="h-1.5 w-1.5 animate-pulse-subtle rounded-full bg-primary" />

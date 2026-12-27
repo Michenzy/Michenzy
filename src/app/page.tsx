@@ -14,7 +14,7 @@ export const metadata: Metadata = buildPageMetadata({
   title: 'Micheal Joseph | Growth, SEO & Paid Acquisition Operator',
   absoluteTitle: true,
   description:
-    'Built 4,000+ SEO pages on Webflow, cut paid CPL by 33.3% across Pan-African fintech, and generated 4,400+ qualified signups and leads. Explore verified case studies and playbooks.',
+    'I help ambitious brands scale paid acquisition, organic search systems, and full-funnel digital marketing tied to qualified leads and revenue.',
   pathname: '/',
 });
 

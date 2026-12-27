@@ -12,6 +12,12 @@ export interface BlogFaq {
   answer: string;
 }
 
+export interface BlogStep {
+  id: string;
+  name: string;
+  text: string;
+}
+
 export type BlogBlock =
   | { type: 'h2'; id: string; text: string }
   | { type: 'h3'; id: string; text: string }
@@ -20,7 +26,8 @@ export type BlogBlock =
   | { type: 'ol'; items: string[] }
   | { type: 'blockquote'; text: string }
   | { type: 'callout'; title: string; text: string }
-  | { type: 'code'; language: string; code: string };
+  | { type: 'code'; language: string; code: string }
+  | { type: 'table'; headers: string[]; rows: string[][] };
 
 export interface BlogPostMeta {
   slug: string;
@@ -40,6 +47,7 @@ export interface BlogPost extends BlogPostMeta {
   blocks: BlogBlock[];
   headings: BlogHeading[];
   faqs: BlogFaq[];
+  steps: BlogStep[];
   rawContent: string;
 }
 
@@ -205,6 +213,31 @@ function parseMarkdownToBlocks(content: string): {
       continue;
     }
 
+    // GFM Markdown table (header row followed by separator row)
+    if (
+      trimmed.startsWith('|') &&
+      i + 1 < lines.length &&
+      /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(lines[i + 1].trim())
+    ) {
+      const splitRow = (row: string) =>
+        row
+          .trim()
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((cell) => cell.trim());
+
+      const headers = splitRow(trimmed);
+      const rows: string[][] = [];
+      i += 2; // skip header and separator
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        rows.push(splitRow(lines[i]));
+        i++;
+      }
+      blocks.push({ type: 'table', headers, rows });
+      continue;
+    }
+
     // Paragraph (join contiguous non-empty lines)
     const paraLines: string[] = [trimmed];
     i++;
@@ -214,6 +247,7 @@ function parseMarkdownToBlocks(content: string): {
       !lines[i].trim().startsWith('#') &&
       !lines[i].trim().startsWith('>') &&
       !lines[i].trim().startsWith('```') &&
+      !lines[i].trim().startsWith('|') &&
       !/^[-*]\s+/.test(lines[i].trim()) &&
       !/^\d+\.\s+/.test(lines[i].trim())
     ) {
@@ -261,6 +295,40 @@ function extractFaqs(blocks: BlogBlock[]): BlogFaq[] {
   }
 
   return faqs;
+}
+
+function extractHowToSteps(blocks: BlogBlock[]): BlogStep[] {
+  const steps: BlogStep[] = [];
+
+  for (let i = 0; i < blocks.length; i++) {
+    const block = blocks[i];
+    if (block.type !== 'h2') continue;
+    const match = block.text.trim().match(/^step\s+\d+:\s*(.+)$/i);
+    if (!match) continue;
+
+    const name = stripInlineMarkdown(match[1]);
+    const textParts: string[] = [];
+
+    for (let j = i + 1; j < blocks.length; j++) {
+      const next = blocks[j];
+      if (next.type === 'h2') break;
+      if (next.type === 'p') {
+        textParts.push(stripInlineMarkdown(next.text));
+      } else if (next.type === 'ul' || next.type === 'ol') {
+        textParts.push(next.items.slice(0, 2).map(stripInlineMarkdown).join(' '));
+      }
+      if (textParts.join(' ').length >= 240) break;
+    }
+
+    const joined = textParts.join(' ').trim();
+    const text =
+      joined.length > 280 ? `${joined.slice(0, 277).trimEnd()}...` : joined;
+    if (name && text) {
+      steps.push({ id: block.id, name, text });
+    }
+  }
+
+  return steps;
 }
 
 function countWords(text: string): number {
@@ -325,12 +393,14 @@ export function getPostBySlug(slug: string): BlogPost | null {
   const { meta, content } = parseMetaFromFile(safeSlug, raw);
   const { blocks, headings } = parseMarkdownToBlocks(content);
   const faqs = extractFaqs(blocks);
+  const steps = extractHowToSteps(blocks);
 
   return {
     ...meta,
     blocks,
     headings,
     faqs,
+    steps,
     rawContent: content,
   };
 }

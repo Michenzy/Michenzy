@@ -5,7 +5,7 @@ import ContactSection from '@/components/contact-section';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Contact',
   description:
-    'Get in touch with Micheal Joseph to discuss growth leadership, SEO operations, paid acquisition, or marketing collaborations.',
+    'Get in touch with me to discuss a Growth & Funnel Audit, paid acquisition, SEO operations, full-funnel marketing, or leadership roles.',
   pathname: '/contact',
   keywords: [
     'Contact Micheal Joseph',

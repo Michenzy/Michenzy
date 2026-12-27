@@ -10,7 +10,7 @@ import NextStepsSection from '@/components/next-steps-section';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Qualifications & Certifications',
   description:
-    "A collection of Micheal Joseph's professional certifications in digital marketing, Google Ads, product management, and applied AI.",
+    'My academic background and professional certifications in digital marketing, Google Ads, paid social, product management, and applied AI.',
   pathname: '/certificates',
   keywords: [
     'Micheal Joseph Certifications',

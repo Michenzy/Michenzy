@@ -50,6 +50,12 @@ Asking every prospect to jump the same hurdle on their first touch leaves conver
 - **Dedicated Registration Flows** for Zambia expansion gave visitors clear eligibility context before signing up (**Index 77** while carrying the largest share of qualified conversions).
 - **Focused B2B API Positioning** targeted technical buyers with higher qualification standards, accepting a slightly higher unit cost for stronger fit.
 
+| Funnel Format | Best Buyer Intent | Indexed CPL Outcome | Key Trade-Off |
+| --- | --- | --- | --- |
+| Instant Lead Forms | Time-sensitive offers and fast mobile response | Index 67 (-33.3% vs. baseline) | Needs tight follow-up to qualify volume |
+| Dedicated Registration Flow | Market expansion and multi-step onboarding | Index 77 (highest conversion share) | Extra friction filters lower-intent users |
+| Focused B2B API Funnel | Technical buyers and developer evaluation | Index 84 | Lower volume but stronger fit per lead |
+
 ## Step 4: Back Up Paid Ads With Real Content and Support
 
 Paid campaigns work far harder when the rest of the brand backs them up. Alongside Meta Ads, I published **2,000+ content assets** spanning blog articles, newsletters, product updates, social channels, and Intercom lifecycle touchpoints.

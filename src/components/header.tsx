@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 
 const navLinks = [
   { href: '/', label: 'Home' },
+  { href: '/services', label: 'Services' },
   { href: '/results', label: 'Results' },
   { href: '/about', label: 'About' },
   { href: '/blog', label: 'Blog' },
@@ -29,10 +30,47 @@ export default function Header() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
 
+  const isLandingPage = pathname.startsWith('/lp');
+
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
     return pathname.startsWith(href);
   };
+
+  if (isLandingPage) {
+    return (
+      <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl">
+        <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="group flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/30 bg-primary/15 font-mono text-xs font-bold tracking-tight text-primary">
+              MJ
+            </span>
+            <div className="flex flex-col leading-none">
+              <span className="font-headline text-base font-extrabold tracking-tight text-foreground sm:text-lg">
+                Micheal Joseph
+              </span>
+              <span className="font-mono text-[9.5px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                Growth &amp; Marketing Ops
+              </span>
+            </div>
+          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button
+              asChild
+              size="sm"
+              className="rounded-full px-4 font-semibold shadow-sm"
+            >
+              <a href="#audit-form">
+                Book Audit
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </Button>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65">
@@ -127,7 +165,7 @@ export default function Header() {
                   Micheal Joseph
                 </SheetTitle>
                 <SheetDescription className="sr-only">
-                  Navigate through Micheal Joseph&apos;s portfolio sections.
+                  Navigate through my portfolio and service pages.
                 </SheetDescription>
               </SheetHeader>
               <nav

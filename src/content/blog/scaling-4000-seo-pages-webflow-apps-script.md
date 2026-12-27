@@ -36,6 +36,12 @@ Before pushing volume, I split the content library into three clear tiers:
 
 Every Webflow CMS item carried structured metadata: primary cluster tag, intent stage, target keyword, parent pillar reference, and last-reviewed date. That simple schema made automation possible later.
 
+| Content Tier | Role in Funnel | Linking Rule | Refresh Cadence |
+| --- | --- | --- | --- |
+| Commercial Pillar Pages | High-intent demand capture | Receives upward links from every child cluster | Monthly review |
+| Cluster & Comparison Guides | Mid-funnel buyer evaluation | Links up to 1 pillar and across to 3 to 5 peers | Quarterly or position 6 to 20 |
+| Long-Tail Tactical Pages | Specific operational queries | Reference-linked inside related cluster hubs | Bi-annual pruning and merge |
+
 ## Step 2: Build Internal Linking Into the CMS
 
 Internal linking brings some of the strongest returns in SEO, yet it is usually the first thing skipped under tight deadlines. Rather than hoping writers remember older articles, I set three simple rules per cluster:

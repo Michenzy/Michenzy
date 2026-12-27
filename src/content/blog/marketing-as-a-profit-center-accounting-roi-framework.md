@@ -21,6 +21,12 @@ When leaders treat marketing like a cost center, spending is usually judged by a
 - **Controlled Tests (Expansion):** Performance Max and paid social experiments aimed at discovering new converting segments inside strict cost caps.
 - **Compounding Assets (Evergreen Systems):** Well-structured CMS hubs, internal linking, email flows, and reusable playbooks that lower acquisition cost month after month.
 
+| Portfolio Bucket | Primary Channels | Job in Funnel | Success Metric |
+| --- | --- | --- | --- |
+| Core Holdings | Google Search, Page-1 SEO | Capture active commercial intent | Cost per qualified lead |
+| Controlled Tests | Performance Max, Meta Ads | Find new converting segments under cost caps | Conversion share and CAC trend |
+| Compounding Assets | CMS hubs, internal links, email | Lower blended acquisition cost over time | Pipeline contribution and ROI |
+
 > [!IMPORTANT]
 > Small budgets do not stop strong ROI. Missing rules on what counts as core capture, a test, or wasted spend is what drains them.
 

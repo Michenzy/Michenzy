@@ -47,6 +47,13 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function renderRow(label: string, value: string): string {
+  return `<tr>
+          <td style="padding: 8px 12px; font-weight: 600; color: #475569; width: 150px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(label)}</td>
+          <td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(value)}</td>
+        </tr>`;
+}
+
 export async function POST(request: Request) {
   const clientIp = getClientIp(request);
   if (isRateLimited(clientIp)) {
@@ -80,7 +87,22 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, company, focus, message, website } = parsed.data;
+  const {
+    name,
+    email,
+    company,
+    businessUrl,
+    focus,
+    budget,
+    message,
+    sourcePage,
+    utmSource,
+    utmMedium,
+    utmCampaign,
+    utmContent,
+    utmTerm,
+    website,
+  } = parsed.data;
 
   // Silent success for automated spam submissions filling the honeypot field.
   if (website && website.trim().length > 0) {
@@ -134,11 +156,25 @@ export async function POST(request: Request) {
   const safeName = sanitizeHeader(name);
   const safeEmail = sanitizeHeader(email);
   const safeCompany = company ? sanitizeHeader(company) : '';
+  const safeBusinessUrl = businessUrl ? sanitizeHeader(businessUrl) : '';
   const safeFocus = sanitizeHeader(focus);
-  const subject = `Portfolio Inquiry: ${safeFocus} - ${safeName}`;
+  const safeBudget = budget ? sanitizeHeader(budget) : '';
+  const safeSourcePage = sourcePage ? sanitizeHeader(sourcePage) : '';
+
+  const utmEntries = [
+    ['utm_source', utmSource],
+    ['utm_medium', utmMedium],
+    ['utm_campaign', utmCampaign],
+    ['utm_content', utmContent],
+    ['utm_term', utmTerm],
+  ]
+    .map(([key, value]) => [key, value ? sanitizeHeader(value) : ''] as const)
+    .filter(([, value]) => value.length > 0);
+
+  const subject = `New Inquiry: ${safeFocus} - ${safeName}`;
   const replyHref = escapeHtml(
     `mailto:${encodeURIComponent(safeEmail)}?subject=${encodeURIComponent(
-      `Re: Portfolio Inquiry: ${safeFocus}`
+      `Re: ${safeFocus}`
     )}`
   );
 
@@ -146,13 +182,23 @@ export async function POST(request: Request) {
     `Name: ${safeName}`,
     `Email: ${safeEmail}`,
     safeCompany ? `Company: ${safeCompany}` : null,
-    `Engagement Focus: ${safeFocus}`,
+    safeBusinessUrl ? `Website: ${safeBusinessUrl}` : null,
+    `Service Focus: ${safeFocus}`,
+    safeBudget ? `Budget Tier: ${safeBudget}` : null,
+    safeSourcePage ? `Source Page: ${safeSourcePage}` : null,
+    utmEntries.length > 0
+      ? `Attribution: ${utmEntries.map(([k, v]) => `${k}=${v}`).join(', ')}`
+      : null,
     '',
     'Message:',
     message,
     '',
     `Reply directly: ${safeEmail}`,
   ].filter((line): line is string => line !== null);
+
+  const attributionSummary = utmEntries
+    .map(([key, value]) => `${key}=${value}`)
+    .join(' | ');
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -161,29 +207,20 @@ export async function POST(request: Request) {
     <title>${escapeHtml(subject)}</title>
   </head>
   <body style="margin: 0; padding: 24px; background: #ffffff;">
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111827; line-height: 1.6; max-width: 600px;">
-      <h2 style="margin: 0 0 16px; font-size: 20px; color: #0f172a;">New Portfolio Inquiry</h2>
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111827; line-height: 1.6; max-width: 620px;">
+      <h2 style="margin: 0 0 16px; font-size: 20px; color: #0f172a;">New Website Inquiry</h2>
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+        ${renderRow('Name', safeName)}
         <tr>
-          <td style="padding: 8px 12px; font-weight: 600; color: #475569; width: 140px; border-bottom: 1px solid #e2e8f0;">Name</td>
-          <td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(safeName)}</td>
-        </tr>
-        <tr>
-          <td style="padding: 8px 12px; font-weight: 600; color: #475569; border-bottom: 1px solid #e2e8f0;">Email</td>
+          <td style="padding: 8px 12px; font-weight: 600; color: #475569; width: 150px; border-bottom: 1px solid #e2e8f0;">Email</td>
           <td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;"><a href="mailto:${escapeHtml(safeEmail)}" style="color: #059669;">${escapeHtml(safeEmail)}</a></td>
         </tr>
-        ${
-          safeCompany
-            ? `<tr>
-          <td style="padding: 8px 12px; font-weight: 600; color: #475569; border-bottom: 1px solid #e2e8f0;">Company</td>
-          <td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(safeCompany)}</td>
-        </tr>`
-            : ''
-        }
-        <tr>
-          <td style="padding: 8px 12px; font-weight: 600; color: #475569; border-bottom: 1px solid #e2e8f0;">Focus</td>
-          <td style="padding: 8px 12px; border-bottom: 1px solid #e2e8f0;">${escapeHtml(safeFocus)}</td>
-        </tr>
+        ${safeCompany ? renderRow('Company', safeCompany) : ''}
+        ${safeBusinessUrl ? renderRow('Website', safeBusinessUrl) : ''}
+        ${renderRow('Focus', safeFocus)}
+        ${safeBudget ? renderRow('Budget Tier', safeBudget) : ''}
+        ${safeSourcePage ? renderRow('Source Page', safeSourcePage) : ''}
+        ${attributionSummary ? renderRow('Attribution', attributionSummary) : ''}
       </table>
       <div style="padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
         <p style="margin: 0 0 8px; font-weight: 600; color: #475569; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em;">Message</p>
@@ -198,7 +235,7 @@ export async function POST(request: Request) {
 
   try {
     await transporter.sendMail({
-      from: `"Micheal Joseph Portfolio" <${smtpFrom}>`,
+      from: `"Micheal Joseph Website" <${smtpFrom}>`,
       to: contactTo,
       subject,
       text: textLines.join('\n'),

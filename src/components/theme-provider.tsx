@@ -15,6 +15,15 @@ const ThemeContext = React.createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = 'michenzy-theme';
 const listeners = new Set<() => void>();
 
+function getStoredTheme(): Theme | null {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === 'light' || stored === 'dark' ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
 function getThemeSnapshot(): Theme {
   if (typeof document === 'undefined') return 'dark';
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
@@ -31,19 +40,24 @@ function subscribeTheme(callback: () => void) {
   };
 }
 
-function applyTheme(next: Theme) {
+function applyThemeToDom(next: Theme) {
   const root = document.documentElement;
   if (next === 'dark') {
     root.classList.add('dark');
   } else {
     root.classList.remove('dark');
   }
+  root.style.colorScheme = next;
+  listeners.forEach((listener) => listener());
+}
+
+function persistAndApplyTheme(next: Theme) {
   try {
     window.localStorage.setItem(STORAGE_KEY, next);
   } catch {
     // Ignore storage access errors
   }
-  listeners.forEach((listener) => listener());
+  applyThemeToDom(next);
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -53,12 +67,28 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     getServerSnapshot
   );
 
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (getStoredTheme() === null) {
+        applyThemeToDom(event.matches ? 'dark' : 'light');
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange);
+    };
+  }, []);
+
   const setTheme = React.useCallback((next: Theme) => {
-    applyTheme(next);
+    persistAndApplyTheme(next);
   }, []);
 
   const toggleTheme = React.useCallback(() => {
-    applyTheme(getThemeSnapshot() === 'dark' ? 'light' : 'dark');
+    persistAndApplyTheme(getThemeSnapshot() === 'dark' ? 'light' : 'dark');
   }, []);
 
   return (

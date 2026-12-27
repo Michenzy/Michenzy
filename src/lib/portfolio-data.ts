@@ -568,3 +568,21 @@ export const brandShowcase: BrandItem[] = [
     sector: 'Fintech',
   },
 ];
+
+export const aboutFaqs = [
+  {
+    question: 'Who is Micheal Joseph and what do I specialize in?',
+    answer:
+      'I am a digital marketing strategist and growth operator based in Lagos, Nigeria, working with teams globally. I specialize in paid acquisition (Meta Ads, Google Search, and Performance Max), scalable SEO and CMS content operations, full-funnel marketing management, and revenue-tied analytics reporting.',
+  },
+  {
+    question: 'What industries and markets have I worked across?',
+    answer:
+      'I have led campaigns and growth systems across US real estate, Pan-African fintech, diagnostics, US logistics, B2B HR, media, and e-commerce, supporting audiences across Nigeria, Zambia, the United States, and remote global markets.',
+  },
+  {
+    question: 'How does an accounting background change how I manage marketing?',
+    answer:
+      'With a BSc in Accounting and an MSc in Marketing in view, I treat marketing budgets like capital allocation. Every channel, test, and retainer is tracked against cost per qualified lead, conversion efficiency, and payback rather than clicks, views, or follower counts.',
+  },
+];
