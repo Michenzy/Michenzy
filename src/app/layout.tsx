@@ -4,11 +4,11 @@ import { Suspense } from 'react';
 import './globals.css';
 import Header from '@/components/header';
 import Footer from '@/components/footer';
-import FirebaseAnalytics from '@/components/firebase-analytics';
-import MetaPixel from '@/components/meta-pixel';
+import GoogleTagManager from '@/components/google-tag-manager';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
 import { getSiteGraphJsonLd, safeJsonLd, SITE_URL } from '@/lib/seo';
+import { GTM_ID } from '@/lib/tracking';
 
 const display = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -151,6 +151,15 @@ export default function RootLayout({
         />
       </head>
       <body className="flex min-h-screen flex-col overflow-x-clip">
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+            title="Google Tag Manager"
+          />
+        </noscript>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg"
@@ -159,8 +168,7 @@ export default function RootLayout({
         </a>
         <ThemeProvider>
           <Suspense fallback={null}>
-            <FirebaseAnalytics />
-            <MetaPixel />
+            <GoogleTagManager />
           </Suspense>
           <Header />
           <main id="main-content" className="flex flex-1 flex-col">

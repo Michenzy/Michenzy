@@ -1,9 +1,10 @@
-import { analytics } from '@/lib/firebase';
-import { logEvent } from 'firebase/analytics';
+export const GTM_ID = (
+  process.env.NEXT_PUBLIC_GTM_ID?.trim() || 'GTM-M722CM9P'
+).replace(/[^A-Za-z0-9-]/g, '');
 
 declare global {
   interface Window {
-    fbq?: (...args: unknown[]) => void;
+    dataLayer?: Record<string, unknown>[];
   }
 }
 
@@ -14,7 +15,7 @@ const LEAD_VALUES_NGN: Record<string, number> = {
   'Full-Funnel Management (₦750k+/mo)': 750000,
 };
 
-export async function trackLeadConversion({
+export function trackLeadConversion({
   focus,
   budget,
   sourcePage,
@@ -23,33 +24,17 @@ export async function trackLeadConversion({
   budget?: string;
   sourcePage: string;
 }) {
+  if (typeof window === 'undefined') return;
+
   const value = LEAD_VALUES_NGN[focus] ?? 0;
 
-  try {
-    const analyticsInstance = await analytics;
-    if (analyticsInstance) {
-      logEvent(analyticsInstance, 'generate_lead', {
-        currency: 'NGN',
-        value,
-        service_focus: focus,
-        budget_tier: budget || 'unspecified',
-        source_page: sourcePage,
-      });
-    }
-  } catch {
-    // Ignore analytics errors when blocked by extensions or privacy tools.
-  }
-
-  try {
-    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-      window.fbq('track', 'Lead', {
-        content_name: focus,
-        content_category: sourcePage,
-        currency: 'NGN',
-        value,
-      });
-    }
-  } catch {
-    // Ignore Meta Pixel errors when blocked.
-  }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: 'generate_lead',
+    currency: 'NGN',
+    value,
+    service_focus: focus,
+    budget_tier: budget || 'unspecified',
+    source_page: sourcePage,
+  });
 }
