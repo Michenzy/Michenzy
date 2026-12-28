@@ -7,10 +7,10 @@ const cspDirectives = [
   "img-src 'self' data: blob: https://www.googletagmanager.com https://tagmanager.google.com https://www.google-analytics.com https://region1.google-analytics.com https://www.facebook.com https://www.google.com https://googleads.g.doubleclick.net",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://www.googletagmanager.com https://tagassistant.google.com https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com https://stats.g.doubleclick.net https://www.facebook.com https://connect.facebook.net https://www.googleadservices.com",
-  "frame-src https://drive.google.com https://www.googletagmanager.com https://tagassistant.google.com https://tagmanager.google.com",
+  "frame-src https://drive.google.com https://www.googletagmanager.com https://tagassistant.google.com https://tagmanager.google.com https://www.facebook.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
-  "form-action 'self' mailto:",
+  "form-action 'self' mailto: https://www.facebook.com",
   "object-src 'none'",
 ];
 
