@@ -17,6 +17,7 @@ import {
   safeJsonLd,
   SITE_NAME,
   SITE_URL,
+  toIsoDateTime,
 } from '@/lib/seo';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -51,8 +52,8 @@ export async function generateMetadata({
       type: 'article',
       siteName: SITE_NAME,
       locale: 'en_US',
-      publishedTime: post.date,
-      modifiedTime: post.updated || post.date,
+      publishedTime: toIsoDateTime(post.date),
+      modifiedTime: toIsoDateTime(post.updated || post.date),
       section: post.category,
       authors: ['Micheal Joseph'],
       tags: post.tags,

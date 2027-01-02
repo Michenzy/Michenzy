@@ -29,6 +29,14 @@ export function safeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
 
+export function toIsoDateTime(value: string): string {
+  const trimmed = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return `${trimmed}T00:00:00+01:00`;
+  }
+  return trimmed;
+}
+
 export function buildAlternates(pathname: string) {
   return {
     canonical: pathname,
@@ -251,8 +259,8 @@ export function buildBlogIndexJsonLd(posts: BlogPostMeta[]) {
           '@type': 'BlogPosting',
           headline: post.title,
           url: `${SITE_URL}/blog/${post.slug}`,
-          datePublished: post.date,
-          dateModified: post.updated || post.date,
+          datePublished: toIsoDateTime(post.date),
+          dateModified: toIsoDateTime(post.updated || post.date),
         })),
       },
       buildBreadcrumbJsonLd([
@@ -279,8 +287,8 @@ export function buildArticleJsonLd(post: BlogPost) {
       },
       isPartOf: { '@id': BLOG_ID },
       image: [`${url}/opengraph-image`],
-      datePublished: post.date,
-      dateModified: post.updated || post.date,
+      datePublished: toIsoDateTime(post.date),
+      dateModified: toIsoDateTime(post.updated || post.date),
       inLanguage: 'en',
       articleSection: post.category,
       keywords: post.tags,
@@ -403,7 +411,7 @@ export function buildAboutJsonLd() {
         url: `${SITE_URL}/about`,
         name: 'About & Career Timeline | Micheal Joseph',
         inLanguage: 'en',
-        dateModified: '2026-12-27',
+        dateModified: toIsoDateTime('2026-12-27'),
         isPartOf: { '@id': WEBSITE_ID },
         mainEntity: { '@id': PERSON_ID },
         speakable: {
